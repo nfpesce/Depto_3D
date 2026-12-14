@@ -140,6 +140,14 @@ import APARTMENT_DATA from "./data/departamento.json";
     const matGlassTable = new THREE.MeshStandardMaterial({ color: 0x88c9bf, transparent: true, opacity: 0.38, roughness: 0.12, metalness: 0.1 });
     const matChairFabric = new THREE.MeshStandardMaterial({ color: 0x7c6858, roughness: 0.9 });
     const matGoldFrame = new THREE.MeshStandardMaterial({ color: 0xb89446, roughness: 0.35, metalness: 0.6 });
+    const matWalnut = new THREE.MeshStandardMaterial({ color: 0x5c3724, roughness: 0.56 });
+    const matWalnutDark = new THREE.MeshStandardMaterial({ color: 0x3f2416, roughness: 0.62 });
+    const matSofaBeige = new THREE.MeshStandardMaterial({ color: 0xa99e8f, roughness: 0.92 });
+    const matArmchairTaupe = new THREE.MeshStandardMaterial({ color: 0x6f6358, roughness: 0.92 });
+    const matCushionBrown = new THREE.MeshStandardMaterial({ color: 0x584135, roughness: 0.9 });
+    const matBoucleCream = new THREE.MeshStandardMaterial({ color: 0xe8e2d7, roughness: 0.94 });
+    const matSandLamp = new THREE.MeshStandardMaterial({ color: 0xc9bfb1, roughness: 0.65 });
+    const matRollerBlind = new THREE.MeshStandardMaterial({ color: 0xd9cdb8, transparent: true, opacity: 0.72, roughness: 0.85, side: THREE.DoubleSide });
 
     const floorMaterials = {
       wood: (w, d) => {
@@ -451,36 +459,295 @@ import APARTMENT_DATA from "./data/departamento.json";
             break;
           }
           case "sofa": {
-            addBox(g, 2.25, 0.36, 0.88, 0, 0.18, 0, matSofa);
-            addBox(g, 2.25, 0.48, 0.22, 0, 0.54, -0.33, matSofa);
-            addBox(g, 0.22, 0.32, 0.88, -1.01, 0.48, 0, matSofa);
-            addBox(g, 0.22, 0.32, 0.88, 1.01, 0.48, 0, matSofa);
+            // Modern 3-seater beige woven-fabric sofa with low walnut block feet, 2 wide seat cushions,
+            // 2 plush back cushions, removable headrest on south side (-X local), and accent pillows
+            // Short dark wood feet
+            [[-0.96, -0.34], [0.96, -0.34], [-0.96, 0.34], [0.96, 0.34]].forEach(([fx, fz]) => {
+              addBox(g, 0.11, 0.08, 0.11, fx, 0.04, fz, matWalnut);
+            });
+            // Lower base frame
+            addBox(g, 2.18, 0.22, 0.90, 0, 0.19, 0, matSofaBeige);
+            // Straight modern armrests
+            addBox(g, 0.18, 0.44, 0.90, -1.00, 0.40, 0, matSofaBeige);
+            addBox(g, 0.18, 0.44, 0.90, 1.00, 0.40, 0, matSofaBeige);
+            // Back frame
+            addBox(g, 2.18, 0.56, 0.16, 0, 0.46, -0.37, matSofaBeige);
+            // Two wide seat cushions
+            addBox(g, 0.90, 0.15, 0.76, -0.46, 0.375, 0.07, matSofaBeige);
+            addBox(g, 0.90, 0.15, 0.76, 0.46, 0.375, 0.07, matSofaBeige);
+            // Two slightly reclined plush back cushions
+            [-0.46, 0.46].forEach((bx) => {
+              const bc = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.40, 0.18), matSofaBeige);
+              bc.position.set(bx, 0.62, -0.22);
+              bc.rotation.x = -0.16;
+              bc.castShadow = true;
+              bc.receiveShadow = true;
+              g.add(bc);
+            });
+            // Elevated headrest cushion on south side (-X local -> +Z world when rot = +PI/2)
+            const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.18, 0.14), matSofaBeige);
+            headrest.position.set(-0.48, 0.87, -0.29);
+            headrest.rotation.x = -0.12;
+            headrest.castShadow = true;
+            g.add(headrest);
+            // Accent pillows (striped dark + warm beige)
+            const pil1 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.11), matCushionBrown);
+            pil1.position.set(0.24, 0.58, -0.08);
+            pil1.rotation.set(-0.22, -0.24, 0.08);
+            pil1.castShadow = true;
+            g.add(pil1);
+            const pil2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.32, 0.11), matSandLamp);
+            pil2.position.set(0.68, 0.57, -0.06);
+            pil2.rotation.set(-0.20, -0.42, -0.06);
+            pil2.castShadow = true;
+            g.add(pil2);
             break;
           }
           case "armchair": {
-            addBox(g, 0.78, 0.34, 0.76, 0, 0.17, 0, matSofa);
-            addBox(g, 0.78, 0.44, 0.18, 0, 0.52, -0.29, matSofa);
-            addBox(g, 0.14, 0.26, 0.76, -0.32, 0.44, 0, matSofa);
-            addBox(g, 0.14, 0.26, 0.76, 0.32, 0.44, 0, matSofa);
+            // Modern taupe upholstered accent armchair with tall dark walnut legs & round brown pillow
+            // Front vertical legs + slightly splayed rear legs
+            [[-0.27, 0.25], [0.27, 0.25]].forEach(([lx, lz]) => {
+              addBox(g, 0.045, 0.37, 0.045, lx, 0.185, lz, matWalnutDark);
+            });
+            [[-0.27, -0.27], [0.27, -0.27]].forEach(([lx, lz]) => {
+              const rleg = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.38, 0.045), matWalnutDark);
+              rleg.position.set(lx, 0.185, lz);
+              rleg.rotation.x = 0.12;
+              rleg.castShadow = true;
+              g.add(rleg);
+            });
+            // Upholstered seat
+            addBox(g, 0.66, 0.11, 0.64, 0, 0.415, 0.01, matArmchairTaupe);
+            // Slightly reclined backrest
+            const back = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.42, 0.11), matArmchairTaupe);
+            back.position.set(0, 0.64, -0.26);
+            back.rotation.x = -0.14;
+            back.castShadow = true;
+            back.receiveShadow = true;
+            g.add(back);
+            // Slim integrated armrests
+            addBox(g, 0.09, 0.25, 0.62, -0.285, 0.56, 0.01, matArmchairTaupe);
+            addBox(g, 0.09, 0.25, 0.62, 0.285, 0.56, 0.01, matArmchairTaupe);
+            // Signature round chocolate-brown throw pillow
+            const roundPillow = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 20), matCushionBrown);
+            roundPillow.rotation.set(Math.PI / 2 - 0.18, 0, 0.12);
+            roundPillow.position.set(0.03, 0.59, -0.13);
+            roundPillow.castShadow = true;
+            g.add(roundPillow);
             break;
           }
           case "coffee_table": {
-            // Rug
-            const rug = new THREE.Mesh(
-              new THREE.BoxGeometry(2.3, 0.015, 2.7),
-              new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.95 })
-            );
-            rug.position.set(0.15, 0.008, 0.1);
-            rug.receiveShadow = true;
-            g.add(rug);
-            // Layered coffee tables like in the plan
-            addBox(g, 0.82, 0.36, 0.82, -0.18, 0.18, -0.15, matWoodLight);
-            addBox(g, 0.78, 0.30, 0.78, 0.18, 0.15, 0.18, matWhiteGloss);
+            // Nested round walnut coffee tables (low large + taller medium) + round cream upholstered pouf (no rug)
+            const addRoundWalnutTable = (tx, tz, radius, height, rotOffset) => {
+              const tg = new THREE.Group();
+              tg.position.set(tx, 0, tz);
+              // Round walnut tabletop
+              const top = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 0.032, 32), matWalnut);
+              top.position.set(0, height - 0.016, 0);
+              top.castShadow = true;
+              top.receiveShadow = true;
+              tg.add(top);
+              // 3 architectural flat-slab walnut legs
+              for (let i = 0; i < 3; i++) {
+                const ang = rotOffset + (i * Math.PI * 2) / 3;
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.032, height - 0.032, radius * 0.62), matWalnutDark);
+                leg.position.set(Math.cos(ang) * (radius * 0.56), (height - 0.032) / 2, Math.sin(ang) * (radius * 0.56));
+                leg.rotation.y = -ang + Math.PI / 2;
+                leg.castShadow = true;
+                leg.receiveShadow = true;
+                tg.add(leg);
+              }
+              g.add(tg);
+            };
+
+            // Large lower round table (toward south/balcony)
+            addRoundWalnutTable(0.12, 0.24, 0.39, 0.37, 0.4);
+            // Medium taller round table (nested slightly north-west)
+            addRoundWalnutTable(-0.14, -0.04, 0.29, 0.45, 1.15);
+
+            // Portable mushroom-style beige table lamp on the taller round table
+            const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.055, 0.15, 18), matSandLamp);
+            lampBase.position.set(-0.14, 0.45 + 0.075, -0.04);
+            lampBase.castShadow = true;
+            g.add(lampBase);
+            const lampShade = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.115, 0.045, 22), matSandLamp);
+            lampShade.position.set(-0.14, 0.45 + 0.165, -0.04);
+            lampShade.castShadow = true;
+            g.add(lampShade);
+
+            // Round cream bouclé pouf tucked on the north-east side
+            const poufBody = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.285, 0.32, 30), matBoucleCream);
+            poufBody.position.set(0.20, 0.16, -0.34);
+            poufBody.castShadow = true;
+            poufBody.receiveShadow = true;
+            g.add(poufBody);
+            const poufTop = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.29, 0.035, 30), matBoucleCream);
+            poufTop.position.set(0.20, 0.335, -0.34);
+            poufTop.castShadow = true;
+            poufTop.receiveShadow = true;
+            g.add(poufTop);
             break;
           }
           case "tv_console": {
-            addBox(g, item.w, 0.48, item.d, 0, 0.24, 0, matWoodDark);
-            addBox(g, 0.05, 0.72, 1.25, -0.05, 1.15, 0, matScreen);
+            // Tall modular walnut entertainment unit against east wall (back at +X, front facing -X)
+            // North = -Z (left when facing it), South = +Z (right toward balcony)
+            const w = item.w || 0.44;
+            const d = item.d || 2.16;
+            const baseH = 0.58;
+            const totalH = 1.88;
+            const backX = w / 2;
+
+            // --- Lower base cabinet (rack) ---
+            addBox(g, w, 0.035, d, 0, baseH - 0.018, 0, matWalnut); // top slab
+            addBox(g, w - 0.02, 0.04, d - 0.02, 0.01, 0.02, 0, matWalnutDark); // plinth/bottom
+            addBox(g, 0.025, baseH, d, backX - 0.013, baseH / 2, 0, matWalnutDark); // back panel
+            // Outer side panels & inner dividers
+            addBox(g, w, baseH, 0.03, 0, baseH / 2, -d / 2 + 0.015, matWalnut); // north side
+            addBox(g, w, baseH, 0.03, 0, baseH / 2, d / 2 - 0.015, matWalnut); // south side
+            addBox(g, w - 0.02, baseH - 0.04, 0.025, 0.01, baseH / 2, -0.68, matWalnut); // left divider
+            addBox(g, w - 0.02, baseH - 0.04, 0.025, 0.01, baseH / 2, 0.68, matWalnut); // right divider
+            // Horizontal shelf under top in center (equipment bay)
+            addBox(g, w - 0.03, 0.025, 1.36, 0.01, 0.40, 0, matWalnut);
+            // Left cubby middle shelf + wicker basket & dark box
+            addBox(g, w - 0.03, 0.025, 0.37, 0.01, 0.30, -0.88, matWalnut);
+            addBox(g, 0.28, 0.16, 0.26, 0.02, 0.12, -0.88, matWoodLight); // woven basket
+            addBox(g, 0.26, 0.11, 0.26, 0.02, 0.37, -0.88, matOutdoorFrame); // dark storage box
+            // Right cubby middle shelf + white box
+            addBox(g, w - 0.03, 0.025, 0.37, 0.01, 0.30, 0.88, matWalnut);
+            addBox(g, 0.26, 0.14, 0.24, 0.02, 0.40, 0.88, matWhiteGloss);
+            // Equipment bay contents: wooden wine box + white game console
+            addBox(g, 0.24, 0.11, 0.30, 0.02, 0.47, -0.36, matWoodLight);
+            addBox(g, 0.24, 0.05, 0.34, 0.02, 0.44, 0.14, matWhiteGloss);
+            // Center-left: 2 stacked drawers facing -X
+            addBox(g, 0.025, 0.165, 0.65, -w / 2 + 0.015, 0.125, -0.34, matWalnut);
+            addBox(g, 0.025, 0.165, 0.65, -w / 2 + 0.015, 0.30, -0.34, matWalnut);
+            addBox(g, 0.015, 0.012, 0.11, -w / 2 - 0.006, 0.125, -0.34, matMetal); // lower drawer handle
+            addBox(g, 0.015, 0.012, 0.11, -w / 2 - 0.006, 0.30, -0.34, matMetal); // upper drawer handle
+            // Center-right: 2 hinged doors facing -X
+            addBox(g, 0.025, 0.34, 0.32, -w / 2 + 0.015, 0.215, 0.17, matWalnut);
+            addBox(g, 0.025, 0.34, 0.32, -w / 2 + 0.015, 0.215, 0.51, matWalnut);
+            addBox(g, 0.015, 0.09, 0.012, -w / 2 - 0.006, 0.24, 0.31, matMetal);
+            addBox(g, 0.015, 0.09, 0.012, -w / 2 - 0.006, 0.24, 0.37, matMetal);
+
+            // --- Left (north) tall vertical shelving tower ---
+            const towerW = 0.28;
+            const towerD = 0.28;
+            const towerX = backX - towerW / 2;
+            const towerZ = -d / 2 + towerD / 2;
+            addBox(g, towerW, totalH - baseH, 0.03, towerX, baseH + (totalH - baseH) / 2, -d / 2 + 0.015, matWalnut);
+            addBox(g, towerW, totalH - baseH, 0.025, towerX, baseH + (totalH - baseH) / 2, -d / 2 + towerD, matWalnut);
+            addBox(g, 0.025, totalH - baseH, towerD, backX - 0.013, baseH + (totalH - baseH) / 2, towerZ, matWalnutDark);
+            [0.88, 1.18, 1.48].forEach((sy) => {
+              addBox(g, towerW - 0.02, 0.025, towerD - 0.02, towerX, sy, towerZ, matWalnut);
+            });
+            // Reed diffuser on top of left tower
+            const diffBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 0.11, 12), matOutdoorFrame);
+            diffBottle.position.set(towerX, totalH + 0.055, towerZ);
+            g.add(diffBottle);
+
+            // --- Center walnut TV backboard (leaves open horizontal gap beneath top bridge) ---
+            addBox(g, 0.035, 1.02, 1.46, backX - 0.025, baseH + 0.51, -0.05, matWalnut);
+
+            // --- Top bridge shelf & right (south) small floating shelves ---
+            const bridgeLen = 1.76;
+            const bridgeCenterZ = -d / 2 + bridgeLen / 2;
+            addBox(g, towerW, 0.032, bridgeLen, towerX, totalH - 0.016, bridgeCenterZ, matWalnut);
+            // Right upper vertical divider closing the bridge
+            const rightEndZ = -d / 2 + bridgeLen;
+            addBox(g, towerW, 0.28, 0.025, towerX, totalH - 0.15, rightEndZ - 0.012, matWalnut);
+            // Small upper-right cubby shelf + 2 short accent shelves protruding toward south (+Z)
+            addBox(g, 0.22, 0.026, 0.34, backX - 0.11, 1.56, rightEndZ + 0.06, matWalnut);
+            addBox(g, 0.20, 0.026, 0.26, backX - 0.10, 1.16, rightEndZ + 0.06, matWalnut);
+
+            // --- Flat-screen TV standing on base cabinet facing -X ---
+            addBox(g, 0.04, 0.68, 1.18, 0.02, baseH + 0.42, -0.06, matScreen);
+            addBox(g, 0.045, 0.02, 1.20, 0.02, baseH + 0.08, -0.06, matFrame); // slim lower bezel
+            addBox(g, 0.18, 0.018, 0.44, 0.02, baseH + 0.01, -0.06, matMetal); // TV stand base
+            addBox(g, 0.04, 0.08, 0.10, 0.02, baseH + 0.05, -0.06, matMetal); // TV stand neck
+            break;
+          }
+          case "arc_lamp": {
+            // Brushed steel / chrome arc floor lamp with white cylindrical drum shade
+            const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.17, 0.035, 22), matStainless);
+            base.position.set(0, 0.018, 0);
+            base.castShadow = true;
+            g.add(base);
+            // Tall vertical stem
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 1.82, 12), matStainless);
+            stem.position.set(0, 0.92, 0);
+            stem.castShadow = true;
+            g.add(stem);
+            // Curved upper arc segments leaning toward +X / -Z
+            const arc1 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.36, 10), matStainless);
+            arc1.position.set(0.11, 1.94, 0);
+            arc1.rotation.z = -0.68;
+            g.add(arc1);
+            const arc2 = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.34, 10), matStainless);
+            arc2.position.set(0.35, 2.02, 0);
+            arc2.rotation.z = -1.35;
+            g.add(arc2);
+            const drop = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 8), matStainless);
+            drop.position.set(0.49, 1.97, 0);
+            g.add(drop);
+            // Cylindrical white/cream drum shade
+            const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.19, 0.22, 24, 1, true), matBoucleCream);
+            shade.material = matBoucleCream.clone();
+            shade.material.side = THREE.DoubleSide;
+            shade.position.set(0.49, 1.84, 0);
+            shade.castShadow = true;
+            g.add(shade);
+            break;
+          }
+          case "plant_stand": {
+            // Slim black iron plant stand with terracotta pot & lush indoor plant near living balcony window
+            const standH = 0.44;
+            [[-0.11, -0.11], [0.11, -0.11], [-0.11, 0.11], [0.11, 0.11]].forEach(([lx, lz]) => {
+              const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, standH, 8), matOutdoorFrame);
+              leg.position.set(lx, standH / 2, lz);
+              leg.castShadow = true;
+              g.add(leg);
+            });
+            const ringTop = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.016, 20, 1, true), matOutdoorFrame);
+            ringTop.position.set(0, standH - 0.01, 0);
+            g.add(ringTop);
+            const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.095, 0.21, 16), matTerracotta);
+            pot.position.set(0, standH + 0.06, 0);
+            pot.castShadow = true;
+            g.add(pot);
+            [
+              [0, standH + 0.26, 0, 0.14, matLeafLight],
+              [-0.10, standH + 0.22, 0.06, 0.11, matLeafDark],
+              [0.10, standH + 0.24, -0.05, 0.11, matLeafLight],
+              [0.02, standH + 0.34, 0.04, 0.10, matLeafDark]
+            ].forEach(([fx, fy, fz, rad, mat]) => {
+              const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 0), mat);
+              leaf.position.set(fx, fy, fz);
+              leaf.scale.set(1.1, 0.75, 1.1);
+              leaf.castShadow = true;
+              g.add(leaf);
+            });
+            break;
+          }
+          case "roller_blinds": {
+            // 3 translucent beige sunscreen roller blinds across the south living window (above walking eye line)
+            const totalW = item.w || 3.16;
+            const gap = 0.03;
+            const panelW = (totalW - gap * 2) / 3;
+            const blindH = 0.72; // from y = 2.30 down to y = 1.58
+            for (let i = 0; i < 3; i++) {
+              const px = -totalW / 2 + panelW / 2 + i * (panelW + gap);
+              // Top roller tube
+              const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, panelW, 12), matWhiteGloss);
+              tube.rotation.z = Math.PI / 2;
+              tube.position.set(px, 2.28, 0);
+              g.add(tube);
+              // Translucent screen fabric
+              const fabric = new THREE.Mesh(new THREE.PlaneGeometry(panelW - 0.01, blindH), matRollerBlind);
+              fabric.position.set(px, 2.28 - blindH / 2, 0);
+              g.add(fabric);
+              // Bottom weighted hem bar
+              addBox(g, panelW, 0.022, 0.018, px, 2.28 - blindH, 0, matWhiteGloss);
+            }
             break;
           }
           case "pouf": {
